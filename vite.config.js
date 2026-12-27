@@ -1,10 +1,12 @@
+import 'dotenv/config'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // In development the React app (5173) forwards API and upload requests to Express (4000).
+const api = 'http://127.0.0.1:' + (Number(process.env.API_PORT) || 4000)
 const proxy = {
-  '/api': 'http://localhost:4000',
-  '/uploads': 'http://localhost:4000',
+  '/api': api,
+  '/uploads': api,
 }
 
 export default defineConfig({

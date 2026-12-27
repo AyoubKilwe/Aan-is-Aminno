@@ -1,0 +1,13 @@
+.ia {background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:20px;overflow-wrap:anywhere;line-height:1.5}
+.ia h2 {font-size:1.2rem;margin:6px 0}
+.ia p,.ia small {color:var(--text-2);font-size:.92rem;margin:8px 0}
+.ia form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.ia label {font-size:.9rem;font-weight:600}
+.ia input,.ia select {display:block;width:100%;min-height:46px;font:inherit;font-size:16px;background:var(--surface-2);color:var(--text);padding:9px;border:1px solid var(--border);border-radius:10px}
+.ia select,.ia button,.ia-check {grid-column:1/-1;width:100%;min-height:44px}
+.ia .ia-check {display:flex;align-items:center;gap:10px}
+.ia input[type=checkbox] {appearance:auto;width:22px;height:22px;min-height:22px;accent-color:var(--primary)}
+.ia article {padding:14px;background:var(--surface-2);border-radius:14px;margin:14px 0}
+.ia article button {margin-top:12px}
+.ia summary {cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+.ia hr {border:0;border-top:1px solid var(--border);margin:16px 0}
