@@ -1,3 +1,4 @@
+import Planner from './Planner.jsx'
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { PageHead } from '../components/UI.jsx'
@@ -5,7 +6,7 @@ import { askAdvisor, hasKey } from '../lib/gemini.js'
 
 import Rich from '../components/Rich.jsx'
 
-export default function Advisor({ t, lang, group, businesses, agreements, invested, chat, setChat, pendingQuestion, clearPending }) {
+export default function Advisor({ planner, go, t, lang, group, businesses, agreements, invested, chat, setChat, pendingQuestion, clearPending }) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const endRef = useRef(null)
@@ -43,6 +44,7 @@ export default function Advisor({ t, lang, group, businesses, agreements, invest
         <PageHead title={t('adv_title')} sub={hasKey() ? t('adv_ai') : t('adv_offline')}>
           {chat.length > 0 && <button className="btn btn-tinted btn-auto" onClick={() => setChat([])}>{t('adv_clear')}</button>}
         </PageHead>
+        {planner && <Planner {...{lang,go,businesses,group}} />}
 
         {chat.length === 0 && (
           <>

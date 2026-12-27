@@ -1,3 +1,4 @@
+import {runAgent, validGoal} from './agent.js'
 import 'dotenv/config'
 import express from 'express'
 import mongoose from 'mongoose'
@@ -13,12 +14,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.API_PORT) || 4000
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/aan-is-aamino'
 const GEMINI_KEY = process.env.GEMINI_API_KEY
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite'
 const RESERVE_RATIO = 0.2
 const UPLOADS = path.join(__dirname, 'uploads')
 fs.mkdirSync(UPLOADS, { recursive: true })
 
 const app = express()
+app.disable('x-powered-by')
+app.use((req,res,next) => {
+  res.set('X-Content-Type-Options','nosniff')
+  if (req.get('Sec-Fetch-Site') === 'cross-site' && req.method !== 'GET')
+    return res.sendStatus(403)
+  next()
+})
 app.use(express.json({ limit: '100kb' }))
 
 // Small helpers
@@ -118,13 +126,14 @@ app.post('/api/agreements/:id/payments', wrap(async (req, res) => {
 }))
 
 // ── Lessons (videos) ──
+const videoExtensions = new Map([['video/mp4','.mp4'],['video/webm','.webm'],['video/quicktime','.mov'],['video/ogg','.ogv']])
 const upload = multer({
   storage: multer.diskStorage({
     destination: UPLOADS,
-    filename: (_req, file, cb) => cb(null, `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '') || '.mp4'}`),
+    filename: (_req, file, cb) => cb(null, crypto.randomUUID() + videoExtensions.get(file.mimetype)),
   }),
   limits: { fileSize: 200 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => cb(null, file.mimetype.startsWith('video/')),
+  fileFilter: (_req, file, cb) => cb(null, videoExtensions.has(file.mimetype)),
 })
 
 app.get('/api/lessons', (_req, res) => res.json(db.lessons))
@@ -151,12 +160,39 @@ app.delete('/api/lessons/:id', wrap(async (req, res) => {
   db.lessons = db.lessons.filter((l) => l.id !== doc.id)
   res.json({ ok: true })
 }))
-app.use('/uploads', express.static(UPLOADS, { maxAge: '7d' }))
+app.use('/uploads', express.static(UPLOADS, { maxAge: '7d', setHeaders(res) {
+  res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; media-src 'self'")
+} }))
 
 // ── AI advisor: the Gemini key stays on the server ──
+// Shared quota for this single-group demo. Each plan may invoke Gemini five times.
+let aiRequests = []
+app.use(['/api/agent','/api/ai'], (req,res,next) => {
+  res.set('Cache-Control','no-store')
+  if (req.method !== 'POST') return next()
+  const now = Date.now()
+  aiRequests = aiRequests.filter(t => now - t < 60000)
+  if (aiRequests.length >= 12) return res.set('Retry-After','60').sendStatus(429)
+  aiRequests.push(now)
+  next()
+})
+app.post('/api/agent', wrap(async (req,res) => {
+  if (!validGoal(req.body)) return res.status(400).json({error:'Invalid goal'})
+  const {budget,months,area,verified} = req.body
+  const g = currentGroup()
+  res.set({'Content-Type':'application/x-ndjson','Cache-Control':'no-store'})
+  const emit = event => res.write(JSON.stringify(event)+'\n')
+  const plan = await runAgent({goal:{budget,months,area,verified},savings:g.savings,
+    invested:investedBy(g.id),list:db.businesses.map(withRaised),key:GEMINI_KEY,model:GEMINI_MODEL,emit})
+  emit({plan})
+  res.end()
+}))
+
 app.post('/api/ai', wrap(async (req, res) => {
   const { question, lang = 'so', history = [] } = req.body || {}
-  if (!String(question || '').trim()) return res.status(400).json({ error: 'Empty question' })
+  if (typeof question !== 'string' || !question.trim() || !['so','en'].includes(lang) ||
+      !Array.isArray(history) || history.some(m => typeof m?.text !== 'string'))
+    return res.status(400).json({ error: 'Invalid chat input' })
   if (!GEMINI_KEY) return res.status(503).json({ error: 'AI is not configured' })
 
   const g = currentGroup()
@@ -173,12 +209,11 @@ app.post('/api/ai', wrap(async (req, res) => {
     generationConfig: { temperature: 0.6, maxOutputTokens: 1200, thinkingConfig: { thinkingBudget: 0 } },
   })
 
-  // Free-tier models are sometimes busy (503) or rate-limited (429): retry, then a lighter model.
-  const models = [GEMINI_MODEL, GEMINI_MODEL, 'gemini-2.5-flash-lite']
+  const models = [GEMINI_MODEL, GEMINI_MODEL, 'gemini-flash-lite-latest']
   for (let i = 0; i < models.length; i++) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY }, body,
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_KEY }, body, signal: AbortSignal.timeout(15000),
       })
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
       const data = await r.json()
@@ -213,5 +248,5 @@ app.use((err, req, res, _next) => {
 mongoose.connect(MONGODB_URI)
   .then(reload)
   .then(() => setInterval(() => reload().catch((e) => console.warn('Reload failed:', e.message)), 5 * 60 * 1000))
-  .then(() => app.listen(PORT, () => console.log(`API ready on http://localhost:${PORT} (MongoDB: ${MONGODB_URI.replace(/\/\/[^@/]*@/, '//***@')})`)))
+  .then(() => app.listen(PORT, process.env.API_HOST || '127.0.0.1', () => console.log(`API ready on port ${PORT}`)))
   .catch((e) => { console.error('Could not connect to MongoDB:', e.message); process.exit(1) })

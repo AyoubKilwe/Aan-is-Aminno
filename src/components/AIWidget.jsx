@@ -6,8 +6,8 @@ import { SEED_BUSINESSES, DEFAULT_GROUP } from '../data/businesses.js'
 
 const COPY = {
   en: {
-    open: 'Ask AI',
-    title: 'Aan Is Aamino AI',
+    open: 'i-aamin',
+    title: 'i-aamin',
     status: 'Answers in Somali or English',
     hello: 'Hi! Ask me anything about investing your hagbad, halal business, or how this app works.',
     q1: 'How does the trust score work?',
@@ -19,8 +19,8 @@ const COPY = {
     note: 'AI can make mistakes.',
   },
   so: {
-    open: 'Weydii AI',
-    title: 'Aan Is Aamino AI',
+    open: 'i-aamin',
+    title: 'i-aamin',
     status: 'Waxaan kaga jawaabaa af-Soomaali',
     hello: 'Soo dhawoow! I weydii wax kasta oo ku saabsan maalgelinta hagbaddaada, ganacsi xalaal ah, ama sida app-kan u shaqeeyo.',
     q1: 'Dhibcaha kalsoonidu sidee bay u shaqeeyaan?',

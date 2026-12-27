@@ -164,13 +164,13 @@ function AppMain({ lang, setLang }) {
           biz={biz}
           onBack={() => setDetail((d) => ({ ...d, biz: null }))}
           onVerify={(key, val) => verifyBusiness(biz.id, key, val)}
-          onAsk={() => { setPendingQuestion(makeT('so')('adv_evaluate', { name: biz.name })); go('advisor') }}
+          onAsk={() => { setPendingQuestion(t('adv_evaluate', { name: biz.name })); go('advisor') }}
           onInvest={() => setSheet({ type: 'agreement', bizId: biz.id })}
         />
       )}
 
       {current === 'advisor' && (
-        <Advisor {...shared} t={makeT('so')} lang="so" chat={chat} setChat={setChat} pendingQuestion={pendingQuestion} clearPending={() => setPendingQuestion(null)} />
+        <Advisor {...shared} planner={role === "group"} chat={chat} setChat={setChat} pendingQuestion={pendingQuestion} clearPending={() => setPendingQuestion(null)} />
       )}
 
       {current === 'agr' && !agr && <Agreements {...shared} />}

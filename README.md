@@ -49,3 +49,11 @@ npm run dev              # API on :4000 + app on http://localhost:5173
 Production: `npm run build && npm start` serves the app and the API from port 4000.
 
 > Demo data: the listed businesses are sample data for the hackathon demo.
+
+## i-aamin agent
+
+Choose the group role and open **i-aamin**. Enter a budget, a maximum payback period under a 30% profit decline, and optional area and verification filters. The planner uses a 40% profit share estimate, a score cutoff of 70, and skips previously funded businesses. Halal status is self-reported. Plans are drafts stored on the device.
+
+POST /api/agent streams NDJSON tool events and a final plan. Gemini can request funds, compare, review and finish. Without a key or if the model fails, the server runs the same rules locally. Run `node server/agent.test.js` to test without external services. [Somali demo guide](I-AAMIN-REPORT.md)
+
+**Local demo only.** The API binds to 127.0.0.1 by default. Keep .env private. Use synthetic data only. Roles are browser preferences and API writes lack authentication and per-group authorization. Do not expose the app publicly or use real funds. AI requests share a 12-request limit per minute per server process.
