@@ -45,3 +45,20 @@ test('model failure falls back to the same budget rules',async()=>{
   assert.equal(p.ai,false)
   assert.equal(p.total,1500)
 })
+
+test('activity reports real counts and only selected anonymous rows receive commentary',async()=>{
+  const events=[]
+  const calls=['funds','compare','review','finish']
+  const note={index:0,why:'The timeline fits.',question:'Can we contact the guarantor?'}
+  const request=async(_,opts)=>{
+    assert.ok(!opts.body.includes('Nasra'))
+    const functionCall={name:calls.shift(),args:{notes:[note,{...note,why:'Guaranteed $500'}]}}
+    return {ok:true,json:async()=>({candidates:[{content:{role:'model',parts:[{functionCall}]}}]})}
+  }
+  const p=await run({key:'test',lang:'en',request,emit:e=>events.push(e)})
+  assert.deepEqual(events,[{step:'funds',reserve:1000},{step:'compare',count:list.length},{step:'review',missing:1}])
+  assert.equal(p.elapsed>=0,true)
+  assert.deepEqual(p.rows.find(r=>!r.reason).note,{lang:'en',why:note.why,question:note.question})
+  assert.equal(p.rows.some(r=>r.reason && r.note),false)
+  assert.equal(p.total,1500)
+})

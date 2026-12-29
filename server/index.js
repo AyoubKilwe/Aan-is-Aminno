@@ -182,7 +182,7 @@ app.post('/api/agent', wrap(async (req,res) => {
   const g = currentGroup()
   res.set({'Content-Type':'application/x-ndjson','Cache-Control':'no-store'})
   const emit = event => res.write(JSON.stringify(event)+'\n')
-  const plan = await runAgent({goal:{budget,months,area,verified},savings:g.savings,
+  const plan = await runAgent({goal:{budget,months,area,verified},lang:req.body.lang==='en'?'en':'so',savings:g.savings,
     invested:investedBy(g.id),list:db.businesses.map(withRaised),key:GEMINI_KEY,model:GEMINI_MODEL,emit})
   emit({plan})
   res.end()

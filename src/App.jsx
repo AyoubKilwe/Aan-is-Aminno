@@ -17,9 +17,8 @@ import Advisor from './pages/Advisor.jsx'
 import Agreements from './pages/Agreements.jsx'
 import AgreementDetail from './pages/AgreementDetail.jsx'
 import AgreementSheet from './pages/AgreementSheet.jsx'
-import Learn from './pages/Learn.jsx'
 
-// The landing page lives at "#/", the app at "#/app" ("#/app/learn" opens a tab directly).
+// The landing page lives at "#/", the app at "#/app" ("#/app/advisor" opens a tab directly).
 function useRoute() {
   const read = () => (window.location.hash.startsWith('#/app') ? 'app' : 'landing')
   const [route, setRoute] = useState(read)
@@ -49,7 +48,6 @@ function AppMain({ lang, setLang }) {
   const [group, setGroupState] = useState(DEFAULT_GROUP)
   const [businesses, setBusinesses] = useState([])
   const [agreements, setAgreements] = useState([])
-  const [lessons, setLessons] = useState([])
   const [groups, setGroups] = useState([])
 
   const load = useCallback(async () => {
@@ -57,8 +55,8 @@ function AppMain({ lang, setLang }) {
     // The server can need a few seconds to reach the database after it starts, so try a few times before showing an error.
     for (let attempt = 1; attempt <= 8; attempt++) {
       try {
-        const [g, b, a, l, gs] = await Promise.all([api.group(), api.businesses(), api.agreements(), api.lessons(), api.groups()])
-        setGroupState(g); setBusinesses(b); setAgreements(a); setLessons(l); setGroups(gs)
+        const [g, b, a, gs] = await Promise.all([api.group(), api.businesses(), api.agreements(), api.groups()])
+        setGroupState(g); setBusinesses(b); setAgreements(a); setGroups(gs)
         setStatus('ready')
         return
       } catch (e) {
@@ -79,9 +77,7 @@ function AppMain({ lang, setLang }) {
   const [sheet, setSheet] = useState(null) // { type: 'register' } | { type: 'agreement', bizId }
   const [pendingQuestion, setPendingQuestion] = useState(null)
 
-  // Keep the open section valid for the chosen role ("agr" is reached from the group's home).
-  const allowed = role === 'group' ? ['home', 'biz', 'advisor', 'learn', 'agr'] : ['mine', 'advisor', 'learn']
-  const current = allowed.includes(tab) ? tab : homeTab
+  const current = tabs.some(item => item.id === tab) ? tab : homeTab
 
   const invested = agreements.reduce((s, a) => s + a.amount, 0)
 
@@ -152,7 +148,7 @@ function AppMain({ lang, setLang }) {
 
   return (
     <div className="app">
-      <AppHeader t={t} tabs={tabs} tab={current === 'agr' ? 'home' : current} onTab={onTab} lang={lang} setLang={setLang} onLogo={() => { window.location.hash = '#/' }} />
+      <AppHeader t={t} tabs={tabs} tab={current} onTab={onTab} lang={lang} setLang={setLang} onLogo={() => { window.location.hash = '#/' }} />
 
       {current === 'home' && <Home {...shared} setGroup={setGroup} onSwitchRole={switchRole} />}
       {current === 'mine' && <OwnerHome t={t} businesses={businesses} groups={groups} mineIds={mineIds} openRegister={() => setSheet({ type: 'register' })} onSwitchRole={switchRole} />}
@@ -183,18 +179,7 @@ function AppMain({ lang, setLang }) {
         />
       )}
 
-      {current === 'learn' && (
-        <Learn
-          t={t}
-          lang={lang}
-          lessons={lessons}
-          onAddLink={async (l) => { const saved = await api.addLesson(l); setLessons((list) => [...list, saved]) }}
-          onUpload={async (form) => { const saved = await api.uploadLesson(form); setLessons((list) => [...list, saved]) }}
-          onDelete={async (id) => { await api.deleteLesson(id); setLessons((list) => list.filter((x) => x.id !== id)) }}
-        />
-      )}
-
-      <TabBar t={t} tabs={tabs} tab={current === 'agr' ? 'home' : current} onTab={onTab} />
+      <TabBar t={t} tabs={tabs} tab={current} onTab={onTab} />
 
       {sheet?.type === 'register' && (
         <RegisterSheet

@@ -42,10 +42,9 @@ export default function Home({ t, group, setGroup, invested, agreements, busines
       )}
 
       <h2 className="section-label">{t('h_more')}</h2>
-      <div className="big-actions three">
+      <div className="big-actions">
         <button className="big-action" onClick={() => go('advisor')}><span className="ba-ico blue"><Icon name="sparkle" size={28} /></span>{t('act_ai')}</button>
         <button className="big-action" onClick={() => go('agr')}><span className="ba-ico gold"><Icon name="doc" size={28} /></span>{t('act_agr')}{agreements.length > 0 && ` (${agreements.length})`}</button>
-        <button className="big-action" onClick={() => go('learn')}><span className="ba-ico rose"><Icon name="play" size={28} /></span>{t('act_learn')}</button>
       </div>
 
       <RoleBar t={t} role="group" onChange={onSwitchRole} />

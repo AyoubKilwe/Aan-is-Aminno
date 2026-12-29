@@ -1,13 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from '../components/Icon.jsx'
-import Logo, { Wordmark } from '../components/Logo.jsx'
+import Logo from '../components/Logo.jsx'
 import { HagbadRing, TrustRing } from '../components/Rings.jsx'
 import { Segmented } from '../components/UI.jsx'
-import AIWidget from '../components/AIWidget.jsx'
-import { Player } from './Learn.jsx'
-import { SEED_LESSONS } from '../lib/videos.js'
 import './landing.css'
-import { Coin, Shield3D, Leaf3D, Spark, Scribble, CountUp, Words, Intro, useIntro, usePointerVars, useCardTilt } from '../components/Motion3D.jsx'
+import { Coin, Shield3D, Leaf3D, Spark, Scribble, CountUp, Words } from '../components/Motion3D.jsx'
 
 // Display font for the landing page headlines (loaded once).
 if (typeof document !== 'undefined' && !document.getElementById('lx-font')) {
@@ -58,9 +55,9 @@ const COPY = {
     f_kicker: 'Features',
     f_title: 'Everything a savings group needs to invest with confidence',
     f1t: 'Trust score', f1: 'A 0–100 score with a reason for every point, so nobody has to take the owner’s word for it.',
-    f2t: 'Bad-month check', f2: 'See how long it takes to earn your money back if sales drop by 30%.',
+    f2t: 'Bad-month check', f2: 'See how long it takes to earn your money back if profit falls by 30%.',
     f3t: 'Safety reserve', f3: '20% of your savings is always kept aside for emergencies.',
-    f4t: 'AI advisor', f4: 'Ask questions in English or Somali. Halal-only advice that knows your savings and local options.',
+    f4t: 'i-aamin', f4: 'Compare businesses, test a drop in profit and prepare questions for your visit.',
     f5t: 'Halal agreements', f5: 'Mudaraba profit-sharing contracts — no interest, no guaranteed returns, clear terms.',
     f6t: 'Monthly tracking', f6: 'Record profit each month and watch your investment earn itself back.',
 
@@ -73,11 +70,6 @@ const COPY = {
     t_demo: 'Nasra Tailoring',
     t_l1: 'Running 3+ years', t_l2: 'Keeps a money record book', t_l3: 'Earns back within 12 months', t_l4: 'Verified in person (2 of 3)',
 
-    v_kicker: 'Learn',
-    v_title: 'Short lessons for every member',
-    v_sub: 'Watch, learn, and add your own videos for your group.',
-    v_more: 'See all lessons',
-    nav_learn: 'Learn',
     c_title: 'Put your hagbad to work',
     c_sub: 'Open the app, enter your group’s savings, and compare the businesses near you.',
     c_btn: 'Open the app',
@@ -125,9 +117,9 @@ const COPY = {
     f_kicker: 'Adeegyada',
     f_title: 'Wax kasta oo kooxdu u baahan tahay si ay kalsooni ugu maalgeliso',
     f1t: 'Dhibcaha kalsoonida', f1: 'Dhibco 0–100 ah, dhibic kastaana sabab qoran bay leedahay.',
-    f2t: 'Hubinta bisha xun', f2: 'Eeg inta lacagtu ku soo noqonayso haddii iibku 30% hoos u dhaco.',
+    f2t: 'Hubinta bisha xun', f2: 'Eeg inta lacagtu ku soo noqonayso haddii faa’iidadu 30% hoos u dhacdo.',
     f3t: 'Kayd badbaado', f3: '20% lacagtiinna mar walba dhinac ayaa loo dhigaa xaaladaha degdegga ah.',
-    f4t: 'Lataliye AI', f4: 'Weydii Ingiriis ama Soomaali. Talo xalaal ah oo og lacagtiinna iyo fursadaha xaafadda.',
+    f4t: 'i-aamin', f4: 'Isbarbardhig ganacsiyada, tijaabi hoos u dhaca faa’iidada, una diyaarso su’aalo booqashada.',
     f5t: 'Heshiisyo xalaal ah', f5: 'Heshiisyo Mudaaraba — ribo la’aan, faa’iido go’an ma jirto, shuruudo cad.',
     f6t: 'La socod bille ah', f6: 'Diiwaangeli faa’iidada bil kasta oo arag maalgelintu inay soo noqonayso.',
 
@@ -140,11 +132,6 @@ const COPY = {
     t_demo: 'Nasra Tailoring',
     t_l1: 'Wuxuu shaqaynayay 3+ sano', t_l2: 'Wuxuu hayaa buug lacageed', t_l3: 'Soo celin 12 bilood gudahood', t_l4: 'Si toos ah loo hubiyay (2 ee 3)',
 
-    v_kicker: 'Baro',
-    v_title: 'Casharro gaaban oo xubin kasta ah',
-    v_sub: 'Daawo, baro, oo kooxdaada ugu dar muuqaallo kale.',
-    v_more: 'Eeg casharrada oo dhan',
-    nav_learn: 'Baro',
     c_title: 'Hagbaddiinna ha shaqayso',
     c_sub: 'Fur app-ka, geli lacagta kooxda, oo isbarbardhig ganacsiyada kuu dhow.',
     c_btn: 'Fur app-ka',
@@ -160,10 +147,6 @@ const scrollTo = (id) => (e) => { e?.preventDefault(); document.getElementById(i
 export default function Landing({ lang, setLang }) {
   const c = COPY[lang] || COPY.en
   const [scrolled, setScrolled] = useState(false)
-  const heroRef = usePointerVars()
-  const [intro, endIntro] = useIntro()
-  const pageRef = useRef(null)
-  useCardTilt(pageRef, '.lx-card, .lx-step, .lx-score')
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8)
     window.addEventListener('scroll', on, { passive: true })
@@ -177,13 +160,12 @@ export default function Landing({ lang, setLang }) {
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
     }), { rootMargin: '0px 0px -8% 0px' })
-    root?.querySelectorAll('.lx-card, .lx-step, .lx-score, .lx-video, .lx-band, .lx-head, .lx-split .lx-h2').forEach((el) => io.observe(el))
+    root?.querySelectorAll('.lx-card, .lx-step, .lx-score, .lx-band, .lx-head, .lx-split .lx-h2').forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
 
   return (
-    <div className={`lx ${intro ? 'lx-intro-on' : ''}`} ref={pageRef}>
-      {intro && <Intro onDone={endIntro}><Wordmark height={120} /></Intro>}
+    <div className="lx">
       <header className={`lx-nav ${scrolled ? 'scrolled' : ''}`}>
         <div className="lx-wrap lx-nav-inner">
           <Logo size={34} />
@@ -191,7 +173,6 @@ export default function Landing({ lang, setLang }) {
             <a href="#how" onClick={scrollTo('how')}>{c.nav_how}</a>
             <a href="#features" onClick={scrollTo('features')}>{c.nav_features}</a>
             <a href="#trust" onClick={scrollTo('trust')}>{c.nav_trust}</a>
-            <a href="#learn" onClick={scrollTo('learn')}>{c.nav_learn}</a>
           </nav>
           <div className="lx-nav-end">
             <Segmented label="Language" value={lang} onChange={setLang} options={[{ value: 'en', label: 'EN' }, { value: 'so', label: 'SO' }]} />
@@ -202,7 +183,7 @@ export default function Landing({ lang, setLang }) {
 
       {/* ── Hero ── */}
       <section className="lx-wrap">
-        <div className="lx-hero" ref={heroRef}>
+        <div className="lx-hero">
           <div className="lx-watermark" aria-hidden="true">HAGBAD</div>
           <div className="lx-moss a" aria-hidden="true" />
           <div className="lx-moss b" aria-hidden="true" />
@@ -263,9 +244,9 @@ export default function Landing({ lang, setLang }) {
 
           <div className="lx-hero-foot">
             <div className="lx-stats">
-              <div><CountUp to={20} suffix="%" ready={!intro} /><span>{c.st1}</span></div>
-              <div><CountUp to={100} prefix="0–" ready={!intro} /><span>{c.st2}</span></div>
-              <div><CountUp to={4} ms={900} ready={!intro} /><span>{c.st3}</span></div>
+              <div><CountUp to={20} suffix="%" ready /><span>{c.st1}</span></div>
+              <div><CountUp to={100} prefix="0–" ready /><span>{c.st2}</span></div>
+              <div><CountUp to={4} ms={900} ready /><span>{c.st3}</span></div>
             </div>
             <div className="lx-proof">
               <span><Icon name="shield" size={16} /> {c.proof1}</span>
@@ -359,28 +340,6 @@ export default function Landing({ lang, setLang }) {
         </div>
       </section>
 
-      {/* ── Learn ── */}
-      <section className="lx-section" id="learn">
-        <div className="lx-wrap">
-          <div className="lx-head">
-            <span className="lx-tag">{c.v_kicker}</span>
-            <h2 className="lx-h2"><Words text={c.v_title} /></h2>
-            <p className="lx-sub">{c.v_sub}</p>
-          </div>
-          <div className="lx-videos">
-            {SEED_LESSONS.slice(0, 2).map((l) => (
-              <div key={l.id} className="lx-video">
-                <Player lesson={l} />
-                <div className="lx-video-text"><h3>{l.title[lang] || l.title.en}</h3><p>{l.desc[lang] || l.desc.en}</p></div>
-              </div>
-            ))}
-          </div>
-          <div style={{ textAlign: 'center', marginTop: 28 }}>
-            <button className="lx-btn ghost lg" onClick={() => { window.location.hash = '#/app/learn' }}><Icon name="play" size={18} /> {c.v_more}</button>
-          </div>
-        </div>
-      </section>
-
       {/* ── Call to action ── */}
       <section className="lx-section">
         <div className="lx-wrap">
@@ -393,7 +352,6 @@ export default function Landing({ lang, setLang }) {
         </div>
       </section>
 
-      <AIWidget lang={lang} />
 
       <footer className="lx-wrap lx-footer">
         <div className="lx-footer-top">
@@ -402,7 +360,6 @@ export default function Landing({ lang, setLang }) {
             <a href="#how" onClick={scrollTo('how')}>{c.nav_how}</a>
             <a href="#features" onClick={scrollTo('features')}>{c.nav_features}</a>
             <a href="#trust" onClick={scrollTo('trust')}>{c.nav_trust}</a>
-            <a href="#learn" onClick={scrollTo('learn')}>{c.nav_learn}</a>
             <a href="#/app" onClick={(e) => { e.preventDefault(); openApp() }}>{c.ft_app}</a>
           </nav>
         </div>

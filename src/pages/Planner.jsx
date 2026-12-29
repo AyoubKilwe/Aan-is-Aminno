@@ -1,6 +1,43 @@
 import {useState} from 'react'
-import {fmt} from '../lib/trustScore.js'
+import {fmt, paybackMonths, DEFAULT_GROUP_SHARE} from '../lib/trustScore.js'
 import './planner.css'
+
+function Scenario({row,goal,t,lang}) {
+  const [drop,setDrop] = useState(30)
+  const note = row.note?.lang===lang ? row.note : null
+  const profit = row.monthlyProfit*(1-drop/100)
+  const months = paybackMonths(row.amount,row.monthlyProfit,DEFAULT_GROUP_SHARE,drop/100)
+  const money = n => '$'+n.toLocaleString('en-US',{maximumFractionDigits:2})
+  const questions = {
+    visited:t('Goorma ayaan booqan karnaa goobta si aan u aragno shaqada?','When can we visit to see the business operating?'),
+    records:t('Ma na tusi kartaa diiwaanka iibka iyo kharashyada bilihii u dambeeyey?','Can we see recent sales and expense records?'),
+    guarantor:t('Sideen toos ula hadli karnaa damiinka si aan u hubinno waxa uu dammaanad qaaday?','How can we contact the guarantor to confirm the terms?'),
+    profit:t('Sidee ayaad u xisaabisay faa’iidada bishii?','How did you calculate monthly profit?'),
+    use:t('Maxaad lacagta ku iibsanaysaa, sideense u hubin karnaa qiimaha?','What will you buy and how can we check the cost?')
+  }
+  return <>
+    <h3>{t('Sababta loo doortay','Why it qualifies')}</h3>
+    <p>{t('Dhibcuhu waxay gaareen ugu yaraan 70. Codsigu wuu ku jiraa miisaaniyadda. Marka faa’iidadu 30% yaraato, muddadu waa','It meets the 70-point minimum and fits the budget. With profit down 30%, the estimate is')} {row.stress} {t('bilood, xadkuna waa','months against a limit of')} {goal.months}.</p>
+    {note && <p className="ia-note"><b>Gemini AI · </b>{note.why}</p>}
+    {row.monthlyProfit>0 ? <div className="ia-sim">
+      <label>{t('Hoos u dhaca faa’iidada','Profit decline')} <b>{drop}%</b>
+        <input aria-label={t('Hoos u dhaca faa’iidada','Profit decline')} type="range" min="0" max="80" step="1" value={drop} onChange={e=>setDrop(Number(e.target.value))}/>
+      </label>
+      <div className="ia-metrics">
+        <span>{t('Faa’iido / bil','Profit / mo')}<b>{money(profit)}</b></span>
+        <span>{t('Saamiga 40%','40% share')}<b>{money(profit*DEFAULT_GROUP_SHARE)}</b></span>
+        <span>{t('Bilood','Months')}<b>{months}</b></span>
+      </div>
+      <p role="status">{months>goal.months?t('Waxay dhaaftay xadka bilaha.','Exceeds the time limit.'):t('Waxay ku jirtaa xadka bilaha.','Within the time limit.')}</p>
+      {drop!==30 && <button type="button" className="btn btn-tinted" onClick={()=>setDrop(30)}>{t('Ku celi qiyaasta qorshaha','Reset to plan estimate')} · 30%</button>}
+    </div> : <p>{t('Dib u samee qorshaha si aad u tijaabiso.','Run a new plan to simulate changes.')}</p>}
+    <details className="ia-questions">
+      <summary>{t('Su’aalaha milkiilaha','Questions for the owner')}</summary>
+      <ul>{[...row.missing,'profit','use'].map(k=><li key={k}>{questions[k]}</li>)}</ul>
+      {note && <p className="ia-note"><b>Gemini AI · </b>{note.question}</p>}
+    </details>
+  </>
+}
 
 export default function Planner({lang,go,businesses,group}) {
   const t = (so,en) => lang==='so' ? so : en
@@ -28,7 +65,7 @@ export default function Planner({lang,go,businesses,group}) {
   async function run(e) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
-    const goal = {budget:Number(data.get('budget')),months:Number(data.get('months')),area:data.get('area'),verified:data.has('verified')}
+    const goal = {lang,budget:Number(data.get('budget')),months:Number(data.get('months')),area:data.get('area'),verified:data.has('verified')}
     setBusy(true); setSteps([]); setError(''); setPlan(null)
     try {
       const res = await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(goal)})
@@ -42,7 +79,7 @@ export default function Planner({lang,go,businesses,group}) {
         buffer=lines.pop()
         for(const line of lines){
           const event=JSON.parse(line)
-          if(event.step) setSteps(old=>[...old,event.step])
+          if(event.step) setSteps(old=>[...old,event])
           if(event.plan) result=event.plan
         }
       }
@@ -73,7 +110,12 @@ export default function Planner({lang,go,businesses,group}) {
       <label className="ia-check"><input type="checkbox" name="verified" defaultChecked={saved?.goal.verified}/>{t('Kuwa la wada hubiyey oo keliya','Fully verified only')}</label>
       <button className="btn btn-primary" disabled={busy}>{busy?t('Waan baarayaa…','Analyzing…'):t('Ii diyaari qorshe','Prepare my plan')}</button>
     </form>
-    <div role="status">{steps.map(s=><p key={s}>✓ {labels[s]}</p>)}{error}</div>
+    <div role="status" className="ia-log">
+      {steps.length>0 && <h3>{t('Hawlaha i-aamin','Agent activity')}</h3>}
+      {steps.map(s=><p key={s.step}>✓ {labels[s.step]} · {s.step==='funds'?fmt(s.reserve)+' '+t('badbaado','reserved'):s.step==='compare'?s.count+' '+t('tijaabo khatar ah','stress tests'):s.missing+' '+t('hubin','checks')}</p>)}
+      {steps.length>0 && plan && <p>✓ {selected.length} {t('ganacsi la doortay','selected')} · {(plan.elapsed/1000).toFixed(2)} s</p>}
+      {error}
+    </div>
     {plan && <>
       <hr/>
       <small>{plan.ai?'Gemini AI':t('Xisaab gudaha ah · AI ma shaqayn','Local calculation · No AI')} · {new Date(plan.created).toLocaleString()}</small>
@@ -86,6 +128,7 @@ export default function Planner({lang,go,businesses,group}) {
         <p>{r.area} · {r.score}/100</p>
         <p>{t('Caadi','Base')} {r.months} → −30% · {r.stress} {t('bilood','months')}</p>
         {r.missing.map(k=><div key={k}>○ {labels[k]}</div>)}
+        <Scenario row={r} goal={plan.goal} lang={lang} t={t}/>
         <button className="btn btn-tinted" onClick={()=>go('biz',r.id)}>{t('Eeg ganacsiga','Review business')} →</button>
       </article>)}
       <details><summary>{t('Kuwa laga reebay','Excluded')} ({skipped.length})</summary>

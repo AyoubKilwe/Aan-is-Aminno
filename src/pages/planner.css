@@ -11,3 +11,14 @@
 .ia article button {margin-top:12px}
 .ia summary {cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
 .ia hr {border:0;border-top:1px solid var(--border);margin:16px 0}
+.ia h3 {font-size:1rem;margin:16px 0 4px}
+.ia-log p {margin:4px 0;font-size:.88rem}
+.ia .ia-note {border-left:3px solid var(--primary);padding:6px 12px;color:var(--text)}
+.ia-sim {background:var(--surface);padding:14px;border-radius:12px;margin:16px 0 8px}
+.ia-sim label b {float:right;color:var(--primary);font-variant-numeric:tabular-nums}
+.ia-sim input[type=range] {appearance:auto;accent-color:var(--primary);cursor:pointer;padding:0;margin:0;border:0;background:transparent}
+.ia-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;font-size:.8rem;color:var(--text-2)}
+.ia-metrics b {display:block;color:var(--text);font-size:1rem;font-variant-numeric:tabular-nums}
+.ia-sim p {margin-bottom:0;font-weight:600}
+.ia-questions ul {list-style:disc;padding-left:20px}
+.ia-questions li {margin-bottom:8px;font-size:.94rem}
