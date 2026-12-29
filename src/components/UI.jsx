@@ -8,12 +8,11 @@ export const TABS_BY_ROLE = {
     { id: 'home', icon: 'home', key: 'tab_home' },
     { id: 'biz', icon: 'store', key: 'tab_biz' },
     { id: 'advisor', icon: 'advisor', key: 'tab_advisor' },
-    { id: 'learn', icon: 'play', key: 'tab_learn' },
+    { id: 'agr', icon: 'doc', key: 'tab_agr' },
   ],
   owner: [
     { id: 'mine', icon: 'store', key: 'tab_mine' },
     { id: 'advisor', icon: 'advisor', key: 'tab_advisor' },
-    { id: 'learn', icon: 'play', key: 'tab_learn' },
   ],
 }
 

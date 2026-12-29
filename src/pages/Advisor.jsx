@@ -2,7 +2,7 @@ import Planner from './Planner.jsx'
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import { PageHead } from '../components/UI.jsx'
-import { askAdvisor, hasKey } from '../lib/gemini.js'
+import { askAdvisor } from '../lib/gemini.js'
 
 import Rich from '../components/Rich.jsx'
 
@@ -15,6 +15,7 @@ export default function Advisor({ planner, go, t, lang, group, businesses, agree
   const send = async (question) => {
     const q = question.trim()
     if (!q || busy) return
+    sentPending.current = q
     setInput('')
     const history = chat.slice(-10)
     setChat((c) => [...c, { role: 'user', text: q }])
@@ -35,13 +36,13 @@ export default function Advisor({ planner, go, t, lang, group, businesses, agree
   }, [pendingQuestion])
 
   useEffect(() => {
-    if (chat.length) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    if (chat.length && sentPending.current) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [chat, busy])
 
   return (
     <>
       <main className="screen narrow">
-        <PageHead title={t('adv_title')} sub={hasKey() ? t('adv_ai') : t('adv_offline')}>
+        <PageHead title={t('adv_title')} sub={t('adv_ai')}>
           {chat.length > 0 && <button className="btn btn-tinted btn-auto" onClick={() => setChat([])}>{t('adv_clear')}</button>}
         </PageHead>
         {planner && <Planner {...{lang,go,businesses,group}} />}
